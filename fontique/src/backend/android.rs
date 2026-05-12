@@ -38,6 +38,7 @@ const DEFAULT_GENERIC_FAMILIES: &[(GenericFamily, &[&str])] = &[
     (GenericFamily::Math, &["Noto Sans Math", "Noto Sans"]),
 ];
 
+#[derive(Debug)]
 pub(crate) struct SystemFonts {
     pub(crate) name_map: Arc<FamilyNameMap>,
     pub(crate) generic_families: Arc<GenericFamilyMap>,
@@ -180,14 +181,19 @@ impl SystemFonts {
                 }
             }
         }
+        
 
-        Self {
+        let out = Self {
             name_map: Arc::new(name_map),
             generic_families: Arc::new(generic_families),
             family_map,
             locale_fallback: locale_fallback.into(),
             script_fallback: script_fallback.into(),
-        }
+        };
+
+        log::debug!("loaded fonts: {out:?}");
+
+        out
     }
 
     pub(crate) fn family(&self, id: FamilyId) -> Option<FamilyInfo> {

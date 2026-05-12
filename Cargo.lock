@@ -1189,6 +1189,7 @@ version = "0.8.0"
 dependencies = [
  "hashbrown 0.16.1",
  "linebender_resource_handle",
+ "log",
  "memmap2",
  "objc2 0.6.4",
  "objc2-core-foundation",
