@@ -1,6 +1,8 @@
 // Copyright 2024 the Parley Authors
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
+#![allow(unused)]
+
 use alloc::{
     boxed::Box,
     str::FromStr,
@@ -9,6 +11,7 @@ use alloc::{
     vec,
     vec::Vec,
 };
+use core::ops::Div;
 use std::path::Path;
 
 use hashbrown::HashMap;
@@ -38,6 +41,7 @@ const DEFAULT_GENERIC_FAMILIES: &[(GenericFamily, &[&str])] = &[
     (GenericFamily::Math, &["Noto Sans Math", "Noto Sans"]),
 ];
 
+#[derive(Debug)]
 pub(crate) struct SystemFonts {
     pub(crate) name_map: Arc<FamilyNameMap>,
     pub(crate) generic_families: Arc<GenericFamilyMap>,
@@ -48,14 +52,19 @@ pub(crate) struct SystemFonts {
 
 impl SystemFonts {
     pub(crate) fn new() -> Self {
-        let android_root: String = std::env::var("ANDROID_ROOT").unwrap_or("/system".to_string());
-
         let scan::ScannedCollection {
-            family_names: mut name_map,
+            family_names: name_map,
             families: family_map,
             postscript_names,
             ..
-        } = scan::ScannedCollection::from_paths(Path::new(&android_root).join("fonts").to_str(), 8);
+        } = scan::ScannedCollection::from_paths(
+            Path::new("/data/user")
+                .join(unsafe { libc::getuid() }.div(100000).to_string())
+                .join("com.example.slint")
+                .join("fonts")
+                .to_str(),
+            8,
+        );
         let mut generic_families = GenericFamilyMap::default();
         for (family, names) in DEFAULT_GENERIC_FAMILIES {
             generic_families.set(
@@ -71,6 +80,7 @@ impl SystemFonts {
         let mut script_fallback = vec![];
 
         // Try to get generic info from fonts.xml
+        /*
         if let Ok(s) = std::fs::read_to_string(Path::new(&android_root).join("etc/fonts.xml")) {
             if let Ok(doc) = Document::parse(s.clone().as_str()) {
                 let root = doc.root_element();
@@ -180,14 +190,19 @@ impl SystemFonts {
                 }
             }
         }
+         */
 
-        Self {
+        let out = Self {
             name_map: Arc::new(name_map),
             generic_families: Arc::new(generic_families),
             family_map,
             locale_fallback: locale_fallback.into(),
             script_fallback: script_fallback.into(),
-        }
+        };
+
+        log::info!("loaded fonts: {out:?}");
+
+        out
     }
 
     pub(crate) fn family(&self, id: FamilyId) -> Option<FamilyInfo> {
