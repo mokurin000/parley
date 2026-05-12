@@ -191,7 +191,7 @@ impl SystemFonts {
             script_fallback: script_fallback.into(),
         };
 
-        log::debug!("loaded fonts: {out:?}");
+        log::info!("loaded fonts: {out:?}");
 
         out
     }
